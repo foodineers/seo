@@ -71,6 +71,9 @@
     "extra": {
         "laravel": {
             "providers": ["Foodineers\\SEO\\SEOServiceProvider"]
+        },
+        "skills": {
+            "source": "resources/skills"
         }
     },
     "minimum-stability": "dev",
