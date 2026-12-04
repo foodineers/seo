@@ -115,7 +115,7 @@ it('renders image tag and resolves relative paths', function (): void {
     ));
 
     expect($output)
-        ->toContain('<meta name="image" content="'.secure_url('/images/social.jpg').'">');
+        ->toContain('<meta name="image" content="' . secure_url('/images/social.jpg') . '">');
 });
 
 it('renders no alternate tags when lang is empty', function (): void {
@@ -188,8 +188,8 @@ it('renders OpenGraph tags including article metadata', function (): void {
         ->toContain('<meta property="og:url" content="https://example.com/post">')
         ->toContain('<meta property="og:site_name" content="Example">')
         ->toContain('<meta property="og:type" content="article">')
-        ->toContain('<meta property="article:published_at" content="'.$published->toIso8601String().'">')
-        ->toContain('<meta property="article:modified_at" content="'.$modified->toIso8601String().'">')
+        ->toContain('<meta property="article:published_at" content="' . $published->toIso8601String() . '">')
+        ->toContain('<meta property="article:modified_at" content="' . $modified->toIso8601String() . '">')
         ->toContain('<meta property="article:section" content="News">')
         ->toContain('<meta property="article:tag" content="tag-one">')
         ->toContain('<meta property="article:tag" content="tag-two">');

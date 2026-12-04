@@ -30,7 +30,7 @@ final class TagManager implements Stringable
     {
         $this->SEOData ??= $this->normalize(new SEOData);
 
-        return implode(PHP_EOL, $this->tags($this->SEOData)).PHP_EOL;
+        return implode(PHP_EOL, $this->tags($this->SEOData)) . PHP_EOL;
     }
 
     private function normalize(SEOData $source): SEOData
@@ -265,23 +265,23 @@ final class TagManager implements Stringable
         return array_map(function (array $payload): string {
             $json = json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
 
-            return '<script type="application/ld+json">'.str_replace('</script', '<\/script', $json).'</script>';
+            return '<script type="application/ld+json">' . str_replace('</script', '<\/script', $json) . '</script>';
         }, $payloads);
     }
 
     /** @param  array<string, string>  $attributes */
     private function el(string $tag, array $attributes = [], ?string $inner = null): string
     {
-        $html = '<'.$tag;
+        $html = '<' . $tag;
 
         foreach ($attributes as $name => $value) {
-            $html .= ' '.$name.'="'.e($value).'"';
+            $html .= ' ' . $name . '="' . e($value) . '"';
         }
 
         $html .= '>';
 
         if ($inner !== null) {
-            $html .= e($inner).'</'.$tag.'>';
+            $html .= e($inner) . '</' . $tag . '>';
         }
 
         return $html;

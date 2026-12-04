@@ -11,7 +11,7 @@ it('reads width and height from a local public image', function (): void {
     $destination = public_path($relativePath);
 
     File::ensureDirectoryExists(dirname($destination));
-    File::copy(dirname(__DIR__, 2).'/Fixtures/images/test-image.jpg', $destination);
+    File::copy(dirname(__DIR__, 2) . '/Fixtures/images/test-image.jpg', $destination);
 
     $meta = new ImageMeta($relativePath);
 

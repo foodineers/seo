@@ -3,6 +3,6 @@ parameters:
     paths:
         - src
         - config
-    tmpDir: build/phpstan
+    tmpDir: .build/phpstan
     checkOctaneCompatibility: true
     checkModelProperties: false

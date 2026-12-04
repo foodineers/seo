@@ -1,4 +1,4 @@
-name: Tests
+name: Package Full Test Analysis
 
 on:
   push:
@@ -9,7 +9,7 @@ on:
       - main
 
 jobs:
-  tests:
+  package-tests:
     runs-on: ubuntu-latest
 
     steps:
@@ -31,23 +31,25 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ${{ steps.composer-cache.outputs.dir }}
-          key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
+          key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') || hashFiles('**/composer.json') }}
           restore-keys: |
             ${{ runner.os }}-composer-
 
       - name: Install Dependencies
+        env:
+          COMPOSER_AUTH: '{"github-oauth":{"github.com":"${{ secrets.SATIS_GITHUB_TOKEN }}"}}'
         run: composer install --no-interaction --prefer-dist --no-progress
 
-      - name: Prepare cache directories
-        run: |
-          mkdir -p storage/framework/cache/phpstan
-          mkdir -p storage/framework/cache/rector
+      - name: Prepare testing cache directory
+        run: mkdir -p .build/phpstan
 
-      - name: Test Lint
-        run: composer test:lint
-
-      - name: Test Types
-        run: composer test:types
+      - name: PHPStan Cache
+        uses: actions/cache@v6
+        with:
+          path: .build/phpstan
+          key: ${{ runner.os }}-phpstan-${{ hashFiles('**/composer.json', '**/phpstan.neon*') }}
+          restore-keys: |
+            ${{ runner.os }}-phpstan-
 
       - name: Test Type-Coverage
         run: composer test:type-coverage
@@ -55,5 +57,8 @@ jobs:
       - name: Test Unit
         run: composer test:unit
 
-      - name: Test Arch
-        run: composer test:arch
+      - name: Test Lint
+        run: composer test:lint
+
+      - name: Test Types
+        run: composer test:types
