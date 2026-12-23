@@ -38,9 +38,7 @@ final class SEOData
         public array $schema = [],
         public bool $noindex = false,
     ) {
-        if ($this->locale === null) {
-            $this->locale = app()->getLocale();
-        }
+        $this->locale ??= app()->getLocale();
 
         $this->assertValidSchema($this->schema);
     }

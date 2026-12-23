@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Foodineers\SEO;
 
+use Carbon\CarbonInterface;
 use Foodineers\SEO\Support\ImageMeta;
 use Foodineers\SEO\Support\SEOData;
 use Illuminate\Support\Str;
@@ -150,11 +151,11 @@ final class TagManager implements Stringable
             return $tags;
         }
 
-        if ($data->publishedAt) {
+        if ($data->publishedAt instanceof CarbonInterface) {
             $tags[] = $this->el('meta', ['property' => 'article:published_at', 'content' => $data->publishedAt->toIso8601String()]);
         }
 
-        if ($data->modifiedAt) {
+        if ($data->modifiedAt instanceof CarbonInterface) {
             $tags[] = $this->el('meta', ['property' => 'article:modified_at', 'content' => $data->modifiedAt->toIso8601String()]);
         }
 
