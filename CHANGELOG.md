@@ -2,6 +2,13 @@
 
 All notable changes to `seo` will be documented in this file.
 
+## v2.4 - 2026-12-23
+
+Added sitemap generation
+Added command to generate sitemap (sitemap:generate)
+
+**Full Changelog**: https://github.com/foodineers/seo/compare/v2.3.0...v2.4.0
+
 ## 1.7.3 - 2026-01-15
 
 - Fix: encode spaces in image URLs before FILTER_VALIDATE_URL check by @mauricekindermann
