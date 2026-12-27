@@ -24,6 +24,7 @@ final class SitemapController
         return ResponseFacade::make(File::get($path), 200, [
             'Content-Type' => 'application/xml; charset=UTF-8',
             'Cache-Control' => 'public, max-age=3600',
+            'X-Content-Type-Options' => 'nosniff',
         ]);
     }
 }

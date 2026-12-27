@@ -92,3 +92,15 @@ it('throws for raw array schema items', function (): void {
 it('throws for string schema items', function (): void {
     new SEOData(schema: ['Website']);
 })->throws(InvalidArgumentException::class, 'Schema must be a BaseType or Graph.');
+
+it('escapes script tags in JSON-LD payloads', function (): void {
+    $output = renderSeo(new SEOData(
+        schema: [Schema::product()->name('</SCRIPT><script>alert(1)</script>')],
+    ));
+
+    expect($output)
+        ->toContain('<script type="application/ld+json">')
+        ->toContain('\u003C/SCRIPT\u003E')
+        ->not->toContain('</SCRIPT>')
+        ->not->toContain('<script>alert(1)</script>');
+});

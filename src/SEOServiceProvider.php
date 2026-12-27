@@ -13,7 +13,7 @@ final class SEOServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->mergeConfigFrom(__DIR__ . '/../config/seo.php', 'seo');
-        $this->app->singleton(SEOService::class);
+        $this->app->scoped(SEOService::class);
     }
 
     public function boot(): void

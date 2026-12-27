@@ -21,14 +21,16 @@ final class ImageMeta
         }
 
         $publicPath = public_path($path);
+        $root = realpath(public_path());
+        $resolved = realpath($publicPath);
 
-        if (! is_file($publicPath)) {
-            report(new Exception("Path {$publicPath} is not a file."));
+        if (! is_string($root) || ! is_string($resolved) || ! str_starts_with($resolved, $root . DIRECTORY_SEPARATOR) || ! is_file($resolved)) {
+            report_if(! is_string($resolved) || (is_string($root) && str_starts_with($resolved, $root . DIRECTORY_SEPARATOR)), new Exception("Path {$publicPath} is not a file."));
 
             return;
         }
 
-        $size = getimagesize($publicPath);
+        $size = getimagesize($resolved);
 
         if ($size === false) {
             return;

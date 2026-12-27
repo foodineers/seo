@@ -275,6 +275,60 @@ it('renders summary twitter card only for supported dimensions', function (): vo
     expect($invalid)->not->toContain('twitter:card');
 });
 
+it('drops unsafe canonical, sitemap, image, and hreflang urls', function (): void {
+    config()->set('seo.canonical_link', true);
+    config()->set('seo.sitemap', 'javascript:alert(1)');
+
+    $output = renderSeo(new SEOData(
+        title: 'Safe page',
+        url: 'https://example.com/post',
+        canonicalUrl: 'javascript:alert(1)',
+        image: 'javascript:alert(1)',
+        lang: [
+            'en' => 'https://example.com/en/post',
+            'fr' => 'javascript:alert(1)',
+            'de' => '/de/post',
+            'es' => '',
+        ],
+    ));
+
+    expect($output)
+        ->toContain('<link rel="canonical" href="https://example.com/post">')
+        ->not->toContain('javascript:')
+        ->not->toContain('rel="sitemap"')
+        ->not->toContain('name="image"')
+        ->toContain('<link rel="alternate" hreflang="en" href="https://example.com/en/post">')
+        ->toContain('<link rel="alternate" hreflang="de" href="/de/post">')
+        ->not->toContain('hreflang="fr"')
+        ->not->toContain('hreflang="es"');
+});
+
+it('allows protocol-relative and http sitemap urls', function (): void {
+    config()->set('seo.sitemap', 'https://example.com/sitemap.xml');
+
+    $https = renderSeo(new SEOData(url: 'https://example.com/post'));
+
+    expect($https)->toContain('href="https://example.com/sitemap.xml"');
+
+    config()->set('seo.sitemap', '//cdn.example.com/sitemap.xml');
+
+    $protocolRelative = renderSeo(new SEOData(url: 'https://example.com/post'));
+
+    expect($protocolRelative)->toContain('href="//cdn.example.com/sitemap.xml"');
+
+    config()->set('seo.sitemap', 'http://example.com/sitemap.xml');
+
+    $http = renderSeo(new SEOData(url: 'https://example.com/post'));
+
+    expect($http)->toContain('href="http://example.com/sitemap.xml"');
+
+    config()->set('seo.sitemap', 'sitemaps/main.xml');
+
+    $relative = renderSeo(new SEOData(url: 'https://example.com/post'));
+
+    expect($relative)->toContain('href="sitemaps/main.xml"');
+});
+
 it('renders large image twitter card only for supported dimensions', function (): void {
     $validMeta = new ImageMeta('https://cdn.example.com/cover.jpg');
     $validMeta->width = 1200;

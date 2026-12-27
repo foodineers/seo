@@ -23,7 +23,7 @@
     },
     "require-dev": {
         "foodineers/laravel-devtools": "^1.6",
-        "nesbot/carbon": "^3.0",
+        "nesbot/carbon": "^3.17",
         "orchestra/testbench": "*"
     },
     "autoload": {

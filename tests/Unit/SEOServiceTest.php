@@ -5,11 +5,19 @@ declare(strict_types=1);
 use Foodineers\SEO\SEOService;
 use Foodineers\SEO\Support\SEOData;
 
-test('the SEOService singleton works as expected', function (): void {
+test('the SEOService scoped binding works as expected', function (): void {
     $serviceA = resolve(SEOService::class);
     $serviceB = resolve(SEOService::class);
 
     expect($serviceA)->toBe($serviceB);
+
+    $serviceA->setData(new SEOData(title: 'Previous request'));
+    app()->forgetScopedInstances();
+
+    $serviceC = resolve(SEOService::class);
+
+    expect($serviceC)->not->toBe($serviceA)
+        ->and($serviceC->hasData())->toBeFalse();
 });
 
 it('renders fallback html when no data is set', function (): void {

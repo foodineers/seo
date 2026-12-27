@@ -42,3 +42,22 @@ it('skips local files that are not images', function (): void {
 
     expect((new ImageMeta($relativePath))->width)->toBeNull();
 });
+
+it('does not read images outside the public directory', function (): void {
+    $outside = base_path('secret-seo-image.jpg');
+    File::copy(dirname(__DIR__, 2) . '/Fixtures/images/test-image.jpg', $outside);
+
+    $meta = new ImageMeta('../secret-seo-image.jpg');
+
+    expect($outside)->toBeFile()
+        ->and($meta->width)->toBeNull()
+        ->and($meta->height)->toBeNull();
+
+    File::delete($outside);
+});
+
+it('skips a public directory path', function (): void {
+    File::ensureDirectoryExists(public_path('images'));
+
+    expect((new ImageMeta('/images'))->width)->toBeNull();
+});

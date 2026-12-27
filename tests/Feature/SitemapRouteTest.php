@@ -25,6 +25,7 @@ it('serves sitemap.xml from storage/framework/sitemaps', function (): void {
     get('/sitemap.xml')
         ->assertOk()
         ->assertHeader('Content-Type', 'application/xml; charset=UTF-8')
+        ->assertHeader('X-Content-Type-Options', 'nosniff')
         ->assertSeeHtml('<sitemap/>');
 
     expect(get('/sitemap.xml')->headers->get('Cache-Control'))

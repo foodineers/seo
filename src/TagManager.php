@@ -47,6 +47,15 @@ final class TagManager implements Stringable
         $SEOData->url = url($url);
         $SEOData->robots = $SEOData->noindex ? 'noindex, nofollow' : $SEOData->robots;
 
+        if ($SEOData->canonicalUrl !== null && ! $this->isSafeUrl($SEOData->canonicalUrl)) {
+            $SEOData->canonicalUrl = null;
+        }
+
+        if ($SEOData->image && ! $this->isSafeUrl($SEOData->image)) {
+            $SEOData->image = null;
+            $SEOData->imageMeta = null;
+        }
+
         if ($SEOData->image && ! ImageMeta::isAbsoluteUrl($SEOData->image)) {
             $SEOData->imageMeta();
             $SEOData->image = secure_url($SEOData->image);
@@ -70,7 +79,7 @@ final class TagManager implements Stringable
             $tags[] = $this->el('link', ['rel' => 'canonical', 'href' => $data->canonicalUrl ?? $data->url ?? '']);
         }
 
-        if ($sitemap = $this->stringConfig('seo.sitemap')) {
+        if (($sitemap = $this->stringConfig('seo.sitemap')) && $this->isSafeUrl($sitemap)) {
             $tags[] = $this->el('link', [
                 'rel' => 'sitemap',
                 'title' => 'Sitemap',
@@ -98,7 +107,9 @@ final class TagManager implements Stringable
         array_push($tags, ...$this->openGraph($data), ...$this->twitter($data));
 
         foreach ($data->lang as $hreflang => $href) {
-            $tags[] = $this->el('link', ['rel' => 'alternate', 'hreflang' => $hreflang, 'href' => $href]);
+            if ($this->isSafeUrl($href)) {
+                $tags[] = $this->el('link', ['rel' => 'alternate', 'hreflang' => $hreflang, 'href' => $href]);
+            }
         }
 
         array_push($tags, ...$this->schema($data));
@@ -264,9 +275,9 @@ final class TagManager implements Stringable
         }
 
         return array_map(function (array $payload): string {
-            $json = json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+            $json = json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_THROW_ON_ERROR);
 
-            return '<script type="application/ld+json">' . str_replace('</script', '<\/script', $json) . '</script>';
+            return '<script type="application/ld+json">' . $json . '</script>';
         }, $payloads);
     }
 
@@ -293,5 +304,26 @@ final class TagManager implements Stringable
         $value = config($key);
 
         return is_string($value) ? $value : null;
+    }
+
+    private function isSafeUrl(string $url): bool
+    {
+        $url = mb_trim($url);
+
+        if ($url === '') {
+            return false;
+        }
+
+        if (str_starts_with($url, '/') && ! str_starts_with($url, '//')) {
+            return true;
+        }
+
+        $scheme = parse_url($url, PHP_URL_SCHEME);
+
+        if (! is_string($scheme) || $scheme === '') {
+            return ! str_contains($url, ':');
+        }
+
+        return in_array(mb_strtolower($scheme), ['http', 'https'], true);
     }
 }
