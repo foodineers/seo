@@ -2,6 +2,10 @@
 
 All notable changes to `seo` will be documented in this file.
 
+## v2.4.1 - 2026-12-27
+
+Pass the sitemap package
+
 ## v2.4 - 2026-12-23
 
 Added sitemap generation
