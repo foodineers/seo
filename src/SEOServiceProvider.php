@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Foodineers\SEO;
 
+use Foodineers\SEO\Commands\GenerateSitemap;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
 
@@ -23,5 +24,7 @@ final class SEOServiceProvider extends ServiceProvider
 
         Blade::directive('seo', fn (?string $expression): string => "<?php app(\Foodineers\SEO\SEOService::class)->setData(new \Foodineers\SEO\Support\SEOData({$expression})); ?>");
         Blade::directive('seoData', fn (): string => "<?php echo app(\Foodineers\SEO\SEOService::class)->render(); ?>");
+
+        $this->commands([GenerateSitemap::class]);
     }
 }
