@@ -2,6 +2,10 @@
 
 All notable changes to `seo` will be documented in this file.
 
+## v2.4.3 - 2026-12-27
+
+**Full Changelog**: https://github.com/foodineers/seo/compare/v2.4.2...v2.4.3
+
 ## v2.4.1 - 2026-12-27
 
 Pass the sitemap package
